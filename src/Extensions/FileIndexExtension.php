@@ -46,7 +46,8 @@ class FileIndexExtension extends Extension
 
             $max = (int) Config::inst()->get(self::class, 'max_parent_lookup_depth');
 
-            while ($parentIterInstance && $parentIterInstance->ShowInSearch && ($counter < $max)) {
+            // parent() of a root-level item is an unsaved Folder (ID 0), which ends the chain
+            while ($parentIterInstance && (int) $parentIterInstance->ID !== 0 && $parentIterInstance->ShowInSearch && ($counter < $max)) {
                 $parentIterInstance = $parentIterInstance->parent();
                 $counter++;
             }
@@ -55,7 +56,7 @@ class FileIndexExtension extends Extension
                 return $parentIterInstance;
             }
 
-            if ($parentIterInstance && $parentIterInstance->ShowInSearch && ($counter >= $max)) {
+            if ($parentIterInstance && ((int) $parentIterInstance->ID !== 0) && $parentIterInstance->ShowInSearch && ($counter >= $max)) {
                 $fileId = (int) $this->owner->ID;
                 $filename = $this->owner->getFilename();
 
